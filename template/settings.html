@@ -11,12 +11,13 @@
     </div>
 
     <!-- User Identity Showcase Card -->
-    <div class="form-card" style="margin-bottom: 24px;">
+    <section class="form-card" style="margin-bottom: 24px;" aria-label="Identity summary">
         <div style="display:flex; align-items:center; gap:24px; flex-wrap:wrap;">
             <div style="position:relative;">
-                <img class="hero-avatar" style="width:96px; height:96px;" 
-                     src="{{ url_for('static', filename=user.avatar) if user.avatar else url_for('static', filename='avatars/' + user.id + '.svg') }}" 
-                     alt="{{ user.name }} Avatar">
+                <img class="hero-avatar" style="width:96px; height:96px;"
+                     src="{{ url_for('static', filename=user.avatar) if user.avatar else url_for('static', filename='avatars/' + user.id + '.svg') }}"
+                     alt="{{ user.name }} avatar"
+                     width="96" height="96">
             </div>
 
             <div style="flex:1;">
@@ -24,12 +25,12 @@
                     <h2 style="font-size:22px; font-weight:800; color:var(--slate-900);">{{ user.name }}</h2>
                     <span class="system-badge" style="background:var(--success-light); color:var(--success-dark); border-color:var(--success);">ACTIVE</span>
                 </div>
-                <p style="color:var(--slate-500); font-size:13.5px; margin-top:2px;">{{ user.email }}</p>
-                <div style="display:flex; gap:12px; margin-top:8px; align-items:center;">
-                    <span class="id-pill" style="background:var(--slate-100); color:var(--slate-700); border-color:var(--slate-300);">
+                <p style="color:var(--slate-600); font-size:13.5px; margin-top:2px;">{{ user.email }}</p>
+                <div style="display:flex; gap:12px; margin-top:8px; align-items:center; flex-wrap:wrap;">
+                    <span class="id-pill" style="background:var(--slate-100); color:var(--slate-700); border-color:var(--slate-300); cursor:default;">
                         User ID: <strong>{{ user.user_code }}</strong>
                     </span>
-                    <span style="font-size:12px; color:var(--slate-400);">Joined {{ user.created_at|format_date }}</span>
+                    <span style="font-size:12px; color:var(--slate-600);">Joined {{ user.created_at|format_date }}</span>
                 </div>
             </div>
 
@@ -37,19 +38,19 @@
                 <form method="POST" action="{{ url_for('regenerate_avatar') }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                     <button type="submit" class="btn btn-secondary btn-sm" title="Re-generate initial brand logo">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
                         Regenerate Brand Logo
                     </button>
                 </form>
             </div>
         </div>
-    </div>
+    </section>
 
     <!-- Profile Details Update Form -->
-    <div class="form-card" style="margin-bottom: 24px;">
-        <h3 style="font-size:18px; font-weight:800; color:var(--slate-900); margin-bottom:16px;">
+    <section class="form-card" style="margin-bottom: 24px;" aria-labelledby="updateProfileHeading">
+        <h2 id="updateProfileHeading" style="font-size:18px; font-weight:800; color:var(--slate-900); margin-bottom:16px;">
             Update Profile Information
-        </h3>
+        </h2>
 
         <form method="POST" action="{{ url_for('settings') }}" enctype="multipart/form-data">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -57,36 +58,36 @@
 
             <div class="form-group">
                 <label for="name">Full Name *</label>
-                <input type="text" id="name" name="name" value="{{ user.name }}" required>
+                <input type="text" id="name" name="name" minlength="2" maxlength="100" value="{{ user.name }}" required>
             </div>
 
             <div class="form-group">
                 <label for="phone">Phone Number</label>
-                <input type="tel" id="phone" name="phone" value="{{ user.phone or '' }}" placeholder="+91 9876543210">
+                <input type="tel" id="phone" name="phone" maxlength="50" value="{{ user.phone or '' }}" placeholder="+91 9876543210">
             </div>
 
             <div class="form-group">
                 <label for="bio">Bio / Organization</label>
-                <textarea id="bio" name="bio" rows="2" placeholder="Tell others about yourself or your organization...">{{ user.bio or '' }}</textarea>
+                <textarea id="bio" name="bio" rows="2" maxlength="1000" placeholder="Tell others about yourself or your organization...">{{ user.bio or '' }}</textarea>
             </div>
 
             <div class="form-group">
                 <label for="avatar_file">Custom Profile Photo</label>
-                <input type="file" id="avatar_file" name="avatar_file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
-                <p class="form-hint">Upload a custom photo (PNG, JPG, WEBP). Overrides generated brand logo.</p>
+                <input type="file" id="avatar_file" name="avatar_file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" aria-describedby="avatarFileHint">
+                <p class="form-hint" id="avatarFileHint">Upload a custom photo (PNG, JPG, WEBP). Overrides generated brand logo.</p>
             </div>
 
             <button type="submit" class="btn btn-primary">
                 Save Profile Changes
             </button>
         </form>
-    </div>
+    </section>
 
     <!-- Security: Change Password Form -->
-    <div class="form-card">
-        <h3 style="font-size:18px; font-weight:800; color:var(--slate-900); margin-bottom:16px;">
+    <section class="form-card" aria-labelledby="changePasswordHeading">
+        <h2 id="changePasswordHeading" style="font-size:18px; font-weight:800; color:var(--slate-900); margin-bottom:16px;">
             Change Password
-        </h3>
+        </h2>
 
         <form method="POST" action="{{ url_for('settings') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -94,23 +95,23 @@
 
             <div class="form-group">
                 <label for="current_password">Current Password *</label>
-                <input type="password" id="current_password" name="current_password" placeholder="Enter current password" required>
+                <input type="password" id="current_password" name="current_password" autocomplete="current-password" placeholder="Enter current password" required>
             </div>
 
             <div class="form-group">
                 <label for="new_password">New Password (min 8 characters) *</label>
-                <input type="password" id="new_password" name="new_password" placeholder="Enter new password" minlength="8" required>
+                <input type="password" id="new_password" name="new_password" autocomplete="new-password" placeholder="Enter new password" minlength="8" required>
             </div>
 
             <div class="form-group">
                 <label for="confirm_new_password">Confirm New Password *</label>
-                <input type="password" id="confirm_new_password" name="confirm_new_password" placeholder="Re-enter new password" minlength="8" required>
+                <input type="password" id="confirm_new_password" name="confirm_new_password" autocomplete="new-password" placeholder="Re-enter new password" minlength="8" required>
             </div>
 
             <button type="submit" class="btn btn-secondary">
                 Update Password
             </button>
         </form>
-    </div>
+    </section>
 </div>
 {% endblock %}

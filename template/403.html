@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}403 - Access Denied | UniversalQR{% endblock %}
+
+{% block content %}
+<div class="empty-state" style="max-width: 580px; margin: 40px auto; padding: 50px 30px;">
+    <div class="empty-state-icon" style="background: var(--danger-light); color: var(--danger-dark);">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+    </div>
+    <h1>Security Verification Failed</h1>
+    <p>Your session token was missing or expired. Please refresh the page and try again.</p>
+    <div style="display:flex; justify-content:center; gap:12px;">
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Return to Dashboard</a>
+        <a href="{{ url_for('login') }}" class="btn btn-secondary">Sign In</a>
+    </div>
+</div>
+{% endblock %}

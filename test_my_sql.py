@@ -1,24 +1,36 @@
+import os
 import mysql.connector
 from mysql.connector import Error
 
 try:
-    connection = mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="1111",
-        database="universal_qr",
-        port=3306
-    )
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
-    if connection.is_connected():
-        print("MySQL connected successfully!")
 
-        cursor = connection.cursor()
-        cursor.execute("SHOW TABLES")
-        print("Tables:", cursor.fetchall())
+def check_mysql_connection():
+    try:
+        connection = mysql.connector.connect(
+            host=os.getenv("MYSQL_HOST", "localhost"),
+            user=os.getenv("MYSQL_USER", "root"),
+            password=os.getenv("MYSQL_PASSWORD", ""),
+            database=os.getenv("MYSQL_DATABASE", "universal_qr"),
+            port=int(os.getenv("MYSQL_PORT", "3306")),
+            connection_timeout=5,
+        )
 
-        cursor.close()
-        connection.close()
+        if connection.is_connected():
+            print("MySQL connected successfully!")
+            cursor = connection.cursor()
+            cursor.execute("SHOW TABLES")
+            print("Tables:", cursor.fetchall())
+            cursor.close()
+            connection.close()
 
-except Error as error:
-    print("MySQL connection failed:", error)
+    except Error as error:
+        print("MySQL connection failed:", error)
+
+
+if __name__ == "__main__":
+    check_mysql_connection()

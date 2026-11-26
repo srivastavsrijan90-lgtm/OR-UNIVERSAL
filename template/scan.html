@@ -2,6 +2,10 @@
 
 {% block title %}Scan QR Code | UniversalQR Scanner{% endblock %}
 
+{% block extra_head %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+{% endblock %}
+
 {% block content %}
 <div class="scanner-container">
     <div class="form-header-intro">
@@ -11,40 +15,49 @@
     </div>
 
     <div class="scanner-viewfinder-card">
-        <div class="capture-tabs" style="justify-content: center; margin-bottom: 20px;">
-            <button type="button" class="capture-tab-btn active" id="scanCameraTab" onclick="setScanMode('camera')">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+        <div class="capture-tabs" role="tablist" aria-label="QR scanning method" style="justify-content: center; margin-bottom: 20px;">
+            <button type="button" role="tab" aria-selected="true" aria-controls="cameraScanSection" class="capture-tab-btn active" id="scanCameraTab" onclick="setScanMode('camera')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
                 Use Live Camera
             </button>
-            <button type="button" class="capture-tab-btn" id="scanFileTab" onclick="setScanMode('file')">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <button type="button" role="tab" aria-selected="false" aria-controls="fileScanSection" class="capture-tab-btn" id="scanFileTab" onclick="setScanMode('file')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                 Upload QR Image
             </button>
         </div>
 
         <!-- Camera Scanner Section -->
-        <div id="cameraScanSection">
+        <div id="cameraScanSection" role="tabpanel" aria-labelledby="scanCameraTab">
             <div id="qrReader" style="max-width: 480px; margin: 0 auto;"></div>
-            <p id="scannerStatusText" style="margin-top: 14px; font-size: 13px; color: var(--slate-500);">
+            <p id="scannerStatusText" aria-live="polite" style="margin-top: 14px; font-size: 13px; color: var(--slate-600);">
                 Requesting camera access... Please allow camera permissions.
             </p>
         </div>
 
         <!-- File Upload Scanner Section -->
-        <div id="fileScanSection" style="display: none;">
+        <div id="fileScanSection" role="tabpanel" aria-labelledby="scanFileTab" hidden style="display: none;">
             <div style="border: 2px dashed var(--slate-300); border-radius: var(--radius-lg); padding: 40px 20px; background: var(--slate-50);">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--slate-400)" stroke-width="1.5" style="margin-bottom: 12px;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-                <h4 style="font-size: 16px; color: var(--slate-800); margin-bottom: 6px;">Select or Drop a QR Code Image</h4>
-                <p style="font-size: 13px; color: var(--slate-500); margin-bottom: 16px;">Supports PNG, JPG, JPEG, WEBP files</p>
-                <input type="file" id="qrFileInput" accept="image/*" class="btn btn-secondary btn-sm" style="margin: 0 auto; display: block;">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--slate-500)" stroke-width="1.5" style="margin-bottom: 12px;" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                <h2 style="font-size: 16px; color: var(--slate-800); margin-bottom: 6px;">Select a QR Code Image</h2>
+                <p style="font-size: 13px; color: var(--slate-600); margin-bottom: 16px;">Supports PNG, JPG, JPEG, WEBP files</p>
+                <label for="qrFileInput" class="sr-only">Choose QR code image file</label>
+                <input type="file" id="qrFileInput" accept=".png,.jpg,.jpeg,.webp,image/*" class="btn btn-secondary btn-sm" style="margin: 0 auto; display: block;">
             </div>
-            <p id="fileScanResult" style="margin-top: 14px; font-size: 14px; font-weight: 600;"></p>
+            <p id="fileScanResult" aria-live="polite" style="margin-top: 14px; font-size: 14px; font-weight: 600;"></p>
+        </div>
+
+        <!-- External/Decoded Safe Link Box -->
+        <div id="decodedExternalBox" hidden style="margin-top: 18px; padding: 14px; border-radius: var(--radius-md); background: var(--slate-50); border: 1px solid var(--slate-200); text-align: left;">
+            <p style="font-size: 13px; font-weight: 700; color: var(--slate-800); margin-bottom: 6px;">Decoded External Link</p>
+            <p id="decodedExternalUrl" style="font-size: 12px; font-family: var(--font-mono); word-break: break-all; color: var(--slate-600); margin-bottom: 10px;"></p>
+            <a id="decodedExternalAnchor" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open External Link</a>
         </div>
 
         <!-- Manual Lookup Fallback -->
         <div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--slate-200);">
-            <p style="font-size: 13px; color: var(--slate-500); margin-bottom: 8px;">Or enter Profile UUID directly:</p>
+            <p style="font-size: 13px; color: var(--slate-600); margin-bottom: 8px;">Or enter Profile UUID directly:</p>
             <form onsubmit="return handleManualLookup(event)" style="display: flex; gap: 8px; max-width: 400px; margin: 0 auto;">
+                <label for="manualProfileId" class="sr-only">Profile UUID</label>
                 <input type="text" id="manualProfileId" placeholder="e.g. 052c259f-6dd9-43f5..." style="flex:1; padding: 8px 12px; border: 1px solid var(--slate-300); border-radius: var(--radius-md); font-size: 13px;">
                 <button type="submit" class="btn btn-primary btn-sm">Open</button>
             </form>
@@ -58,32 +71,63 @@
     let html5QrCode = null;
     let isScanning = false;
 
-    function onScanSuccess(decodedText, decodedResult) {
-        console.log("Decoded QR:", decodedText);
-        document.getElementById("scannerStatusText").innerHTML = `<strong style="color:var(--success);">QR Code Detected!</strong> Redirecting to profile...`;
-        
-        // Handle redirection
-        if (decodedText.startsWith("http://") || decodedText.startsWith("https://")) {
-            window.location.href = decodedText;
-        } else if (decodedText.startsWith("/profile/")) {
-            window.location.href = decodedText;
-        } else {
-            // Assume it's a profile ID
-            window.location.href = "/profile/" + encodeURIComponent(decodedText.trim());
-        }
-
-        if (html5QrCode) {
-            html5QrCode.stop().catch(() => {});
-        }
+    function showStatusMessage(elem, text, colorVar) {
+        if (!elem) return;
+        elem.style.color = colorVar || "var(--slate-600)";
+        elem.textContent = text;
     }
 
-    function onScanFailure(error) {
-        // Continuous scan failure messages are normal while searching for QR
+    function onScanSuccess(decodedText) {
+        const trimmed = String(decodedText || "").trim();
+        const statusElem = document.getElementById("scannerStatusText");
+
+        if (html5QrCode && isScanning) {
+            html5QrCode.stop().then(() => {
+                isScanning = false;
+            }).catch(() => {});
+        }
+
+        if (trimmed.startsWith("/profile/")) {
+            showStatusMessage(statusElem, "QR Code Detected! Redirecting to profile...", "var(--success-dark)");
+            window.location.href = trimmed;
+            return;
+        }
+
+        if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+            try {
+                const parsed = new URL(trimmed);
+                if (parsed.origin === window.location.origin && parsed.pathname.startsWith("/profile/")) {
+                    showStatusMessage(statusElem, "QR Code Detected! Redirecting to profile...", "var(--success-dark)");
+                    window.location.href = parsed.pathname + parsed.search;
+                    return;
+                }
+                // External URL: show safe user-confirmed link rather than auto-redirecting
+                const extBox = document.getElementById("decodedExternalBox");
+                const extUrl = document.getElementById("decodedExternalUrl");
+                const extAnchor = document.getElementById("decodedExternalAnchor");
+                if (extBox && extUrl && extAnchor) {
+                    extUrl.textContent = parsed.href;
+                    extAnchor.href = parsed.href;
+                    extBox.hidden = false;
+                }
+                showStatusMessage(statusElem, "External QR URL detected. Click Open External Link below to visit.", "var(--primary)");
+                return;
+            } catch (e) {
+                // Fall through to profile UUID lookup
+            }
+        }
+
+        showStatusMessage(statusElem, "QR Code Detected! Opening profile...", "var(--success-dark)");
+        window.location.href = "/profile/" + encodeURIComponent(trimmed);
+    }
+
+    function onScanFailure() {
+        // Continuous scan frame misses are expected while aligning QR code
     }
 
     function startLiveScanner() {
-        if (!document.getElementById("qrReader")) return;
-        
+        if (!document.getElementById("qrReader") || typeof Html5Qrcode === "undefined") return;
+
         html5QrCode = new Html5Qrcode("qrReader");
         const config = { fps: 10, qrbox: { width: 250, height: 250 } };
 
@@ -94,10 +138,13 @@
             onScanFailure
         ).then(() => {
             isScanning = true;
-            document.getElementById("scannerStatusText").textContent = "Camera active. Align QR code within the frame.";
+            showStatusMessage(document.getElementById("scannerStatusText"), "Camera active. Align QR code within the frame.", "var(--slate-600)");
         }).catch(err => {
-            console.error("Camera start error:", err);
-            document.getElementById("scannerStatusText").innerHTML = `<span style="color:var(--danger);">Camera access error: ${err}. Try uploading a QR image instead.</span>`;
+            showStatusMessage(
+                document.getElementById("scannerStatusText"),
+                "Camera access error: " + String(err) + ". Try uploading a QR image instead.",
+                "var(--danger-dark)"
+            );
         });
     }
 
@@ -115,42 +162,41 @@
         const camSec = document.getElementById("cameraScanSection");
         const fileSec = document.getElementById("fileScanSection");
 
-        if (mode === 'camera') {
-            camTab.classList.add('active');
-            fileTab.classList.remove('active');
-            camSec.style.display = 'block';
-            fileSec.style.display = 'none';
+        const isCam = mode === "camera";
+        camTab.classList.toggle("active", isCam);
+        fileTab.classList.toggle("active", !isCam);
+        camTab.setAttribute("aria-selected", String(isCam));
+        fileTab.setAttribute("aria-selected", String(!isCam));
+
+        camSec.hidden = !isCam;
+        camSec.style.display = isCam ? "block" : "none";
+        fileSec.hidden = isCam;
+        fileSec.style.display = isCam ? "none" : "block";
+
+        if (isCam) {
             startLiveScanner();
         } else {
-            fileTab.classList.add('active');
-            camTab.classList.remove('active');
-            camSec.style.display = 'none';
-            fileSec.style.display = 'block';
             stopLiveScanner();
         }
     }
 
-    // Image File Scanner
-    document.getElementById("qrFileInput").addEventListener("change", function(e) {
+    document.getElementById("qrFileInput").addEventListener("change", function (e) {
         const file = e.target.files[0];
-        if (!file) return;
+        if (!file || typeof Html5Qrcode === "undefined") return;
 
         const resultElem = document.getElementById("fileScanResult");
-        resultElem.style.color = "var(--slate-600)";
-        resultElem.textContent = "Analyzing QR image...";
+        showStatusMessage(resultElem, "Analyzing QR image...", "var(--slate-600)");
 
         const fileQrScanner = new Html5Qrcode("qrReader");
         fileQrScanner.scanFile(file, true)
             .then(decodedText => {
-                resultElem.style.color = "var(--success)";
-                resultElem.textContent = "QR Code found: " + decodedText;
-                setTimeout(() => {
-                    onScanSuccess(decodedText, null);
-                }, 600);
+                showStatusMessage(resultElem, "QR Code found: " + decodedText, "var(--success-dark)");
+                window.setTimeout(() => {
+                    onScanSuccess(decodedText);
+                }, 400);
             })
             .catch(err => {
-                resultElem.style.color = "var(--danger)";
-                resultElem.textContent = "Could not find a valid QR code in this image: " + err;
+                showStatusMessage(resultElem, "Could not find a valid QR code in this image: " + String(err), "var(--danger-dark)");
             });
     });
 
@@ -160,15 +206,10 @@
         if (id) {
             window.location.href = "/profile/" + encodeURIComponent(id);
         }
+        return false;
     }
 
-    // Initialize scanner on page load
-    window.addEventListener("DOMContentLoaded", () => {
-        startLiveScanner();
-    });
-
-    window.addEventListener("beforeunload", () => {
-        stopLiveScanner();
-    });
+    window.addEventListener("DOMContentLoaded", startLiveScanner);
+    window.addEventListener("beforeunload", stopLiveScanner);
 </script>
 {% endblock %}

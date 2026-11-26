@@ -4,17 +4,17 @@
 
 {% block content %}
 <div class="profile-view-layout">
-    <div class="identity-card-wrapper">
+    <article class="identity-card-wrapper">
         <!-- Digital ID Card Header -->
         <div class="identity-card-header">
             <div class="identity-brand-logo">
-                <div class="brand-logo-icon" style="width:30px; height:30px;">
+                <div class="brand-logo-icon" style="width:30px; height:30px;" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                 </div>
                 <span>Universal<strong>QR</strong> Identity System</span>
             </div>
             <div class="identity-status-pill">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 OFFICIAL VERIFIED IDENTITY
             </div>
         </div>
@@ -25,9 +25,9 @@
                 <div class="identity-entity-summary">
                     <div class="entity-avatar-box">
                         {% if profile.photo %}
-                            <img class="entity-photo" src="{{ url_for('static', filename=profile.photo) }}" alt="{{ profile.name }}">
+                            <img class="entity-photo" src="{{ url_for('static', filename=profile.photo) }}" alt="{{ profile.name }} photo">
                         {% else %}
-                            <div class="entity-photo-placeholder">
+                            <div class="entity-photo-placeholder" aria-hidden="true">
                                 <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                             </div>
                         {% endif %}
@@ -41,8 +41,8 @@
                 </div>
 
                 <!-- Custom Fields Attributes Table -->
-                <div class="custom-data-section">
-                    <h3>Verified Profile Information</h3>
+                <section class="custom-data-section" aria-label="Verified profile attributes">
+                    <h2>Verified Profile Information</h2>
                     <div class="data-table-grid">
                         <div class="data-table-row">
                             <span class="data-key">Entity ID</span>
@@ -65,41 +65,42 @@
                             <span class="data-val">{{ profile.created_at|format_datetime }}</span>
                         </div>
                     </div>
-                </div>
+                </section>
             </div>
 
             <!-- Right: Interactive QR Code Card -->
-            <div class="identity-qr-pane">
-                <h3>Universal QR Code</h3>
+            <aside class="identity-qr-pane" aria-label="Scannable QR code">
+                <h2>Universal QR Code</h2>
                 <p>Scan with any mobile camera or Google Lens to view this digital profile.</p>
 
                 <div class="qr-image-frame">
-                    <img src="{{ url_for('static', filename=profile.qr_code) }}" alt="QR Code for {{ profile.name }}">
+                    <img src="{{ url_for('static', filename=profile.qr_code) }}" alt="QR Code for {{ profile.name }}" width="190" height="190">
                 </div>
 
                 <span class="qr-scan-badge">PUBLIC VERIFIED PROFILE</span>
 
                 <div class="qr-actions-flex">
                     <a href="{{ url_for('static', filename=profile.qr_code) }}" download="{{ profile.name|replace(' ', '_') }}_QR.png" class="btn btn-primary btn-sm">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                         Download QR (PNG)
                     </a>
                     <button type="button" onclick="window.print()" class="btn btn-secondary btn-sm">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
                         Print Digital ID Card
                     </button>
-                    <button type="button" onclick="shareProfile()" class="btn btn-light btn-sm">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                    <button type="button" onclick="shareProfile()" class="btn btn-light btn-sm" id="shareProfileBtn">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
                         Share Identity Link
                     </button>
+                    <p id="shareStatus" class="form-hint" aria-live="polite" style="margin-top:4px;"></p>
                 </div>
-            </div>
+            </aside>
         </div>
 
         <!-- Footer actions & metadata -->
         <div class="identity-card-footer">
             <div>
-                <span>Powered by <strong>UniversalQR System</strong> · Encrypted & Publicly Auditable</span>
+                <span>Powered by <strong>UniversalQR System</strong> · Publicly Verifiable Digital Identity</span>
             </div>
             <div style="display:flex; gap:10px; align-items:center;">
                 {% if current_user and current_user.id == profile.user_id %}
@@ -116,7 +117,7 @@
                 {% endif %}
             </div>
         </div>
-    </div>
+    </article>
 </div>
 {% endblock %}
 
@@ -124,18 +125,21 @@
 <script>
     function shareProfile() {
         const url = window.location.href;
+        const status = document.getElementById('shareStatus');
         if (navigator.share) {
             navigator.share({
-                title: '{{ profile.name }} | UniversalQR',
-                text: 'View Universal QR Digital Profile for {{ profile.name }}',
+                title: {{ (profile.name ~ ' | UniversalQR')|tojson }},
+                text: {{ ('View Universal QR Digital Profile for ' ~ profile.name)|tojson }},
                 url: url
             }).catch(() => {});
-        } else {
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(url).then(() => {
-                alert('Profile URL copied to clipboard: ' + url);
+                if (status) status.textContent = 'Profile link copied to clipboard.';
             }).catch(() => {
-                prompt('Copy Profile URL:', url);
+                window.prompt('Copy Profile URL:', url);
             });
+        } else {
+            window.prompt('Copy Profile URL:', url);
         }
     }
 </script>

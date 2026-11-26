@@ -74,6 +74,42 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.skip-link {
+    position: absolute;
+    top: -100px;
+    left: 16px;
+    z-index: 999;
+    padding: 10px 16px;
+    background: var(--primary);
+    color: var(--white);
+    font-weight: 700;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+    top: 12px;
+    color: var(--white);
+}
+
+:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+}
+
 a {
     color: var(--primary);
     text-decoration: none;
@@ -571,6 +607,7 @@ a:hover {
     gap: 6px;
     background: rgba(255, 255, 255, 0.15);
     border: 1px solid rgba(255, 255, 255, 0.25);
+    color: inherit;
     padding: 3px 10px;
     border-radius: var(--radius-full);
     font-family: var(--font-mono);
@@ -823,7 +860,7 @@ a:hover {
     padding-top: 14px;
     border-top: 1px solid var(--slate-100);
     font-size: 12px;
-    color: var(--slate-400);
+    color: var(--slate-600);
 }
 
 .card-action-bar {
@@ -1172,8 +1209,19 @@ a:hover {
 
 .form-hint {
     font-size: 12px;
-    color: var(--slate-400);
+    color: var(--slate-600);
     margin-top: 5px;
+}
+
+.photo-remove-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--danger-dark);
+    cursor: pointer;
 }
 
 /* Photo Switcher: Upload vs Live Camera */
@@ -1339,10 +1387,12 @@ a:hover {
     transform: translateY(-50%);
     background: none;
     border: none;
-    color: var(--slate-400);
+    color: var(--slate-600);
     cursor: pointer;
     font-size: 13px;
     font-weight: 600;
+    padding: 4px 6px;
+    border-radius: var(--radius-sm);
 }
 
 .auth-footer-link {
@@ -1557,5 +1607,14 @@ a:hover {
     .btn-remove-row {
         grid-column: 2;
         grid-row: 2;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }

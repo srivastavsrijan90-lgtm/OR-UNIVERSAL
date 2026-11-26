@@ -5,10 +5,10 @@
 {% block content %}
 <div class="auth-wrapper">
     <div class="auth-card">
-        <div class="auth-brand-seal">
+        <div class="auth-brand-seal" aria-hidden="true">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
         </div>
-        <h2>Create Account</h2>
+        <h1>Create Account</h1>
         <p class="auth-subtitle">Join UniversalQR & generate your personalized brand identity</p>
 
         <form method="POST" action="{{ url_for('signup') }}" class="auth-form" id="signupForm" onsubmit="return validateSignup()">
@@ -16,29 +16,29 @@
 
             <div class="form-group">
                 <label for="name">Full Name *</label>
-                <input type="text" id="name" name="name" placeholder="e.g. Srijan Srivastava" required autofocus value="{{ request.form.get('name', '') }}">
+                <input type="text" id="name" name="name" autocomplete="name" minlength="2" maxlength="100" placeholder="e.g. Srijan Srivastava" required autofocus value="{{ request.form.get('name', '') }}">
             </div>
 
             <div class="form-group">
                 <label for="email">Email Address *</label>
-                <input type="email" id="email" name="email" placeholder="name@example.com" required value="{{ request.form.get('email', '') }}">
+                <input type="email" id="email" name="email" autocomplete="email" placeholder="name@example.com" required value="{{ request.form.get('email', '') }}">
             </div>
 
             <div class="form-group">
                 <label for="password">Password (min 8 characters) *</label>
                 <div class="password-input-wrap">
-                    <input type="password" id="password" name="password" placeholder="Create a secure password" minlength="8" required>
-                    <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('password', this)">Show</button>
+                    <input type="password" id="password" name="password" autocomplete="new-password" placeholder="Create a secure password" minlength="8" required>
+                    <button type="button" class="toggle-password-btn" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility('password', this)">Show</button>
                 </div>
             </div>
 
             <div class="form-group">
                 <label for="confirm_password">Confirm Password *</label>
                 <div class="password-input-wrap">
-                    <input type="password" id="confirm_password" name="confirm_password" placeholder="Re-enter password" minlength="8" required>
-                    <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('confirm_password', this)">Show</button>
+                    <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" placeholder="Re-enter password" minlength="8" required aria-describedby="passwordMatchHint">
+                    <button type="button" class="toggle-password-btn" aria-label="Show confirm password" aria-pressed="false" onclick="togglePasswordVisibility('confirm_password', this)">Show</button>
                 </div>
-                <p class="form-hint" id="passwordMatchHint" style="color:var(--danger); display:none;">Passwords do not match.</p>
+                <p class="form-hint" id="passwordMatchHint" aria-live="polite" style="color:var(--danger-dark); display:none;">Passwords do not match.</p>
             </div>
 
             <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:10px;">
@@ -47,7 +47,7 @@
         </form>
 
         <p class="auth-footer-link">
-            Already have an account? 
+            Already have an account?
             <a href="{{ url_for('login') }}" style="font-weight:700;">Sign in here</a>
         </p>
     </div>
@@ -56,28 +56,19 @@
 
 {% block extra_scripts %}
 <script>
-    function togglePasswordVisibility(inputId, btn) {
-        const input = document.getElementById(inputId);
-        if (input.type === 'password') {
-            input.type = 'text';
-            btn.textContent = 'Hide';
-        } else {
-            input.type = 'password';
-            btn.textContent = 'Show';
-        }
-    }
-
     function validateSignup() {
         const p1 = document.getElementById('password').value;
-        const p2 = document.getElementById('confirm_password').value;
+        const p2Input = document.getElementById('confirm_password');
         const hint = document.getElementById('passwordMatchHint');
-        
-        if (p1 !== p2) {
+
+        if (p1 !== p2Input.value) {
             hint.style.display = 'block';
-            document.getElementById('confirm_password').focus();
+            p2Input.setAttribute('aria-invalid', 'true');
+            p2Input.focus();
             return false;
         }
         hint.style.display = 'none';
+        p2Input.removeAttribute('aria-invalid');
         return true;
     }
 </script>

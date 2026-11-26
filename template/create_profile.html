@@ -16,8 +16,8 @@
 
         <div class="form-group">
             <label for="name">Entity Name / Title *</label>
-            <input type="text" id="name" name="name" placeholder="e.g. Rahul Sharma, Mango Tree #4, Tesla Model 3, Max (Dog)" required autofocus>
-            <p class="form-hint">The main identifier displayed at the top of the identity profile.</p>
+            <input type="text" id="name" name="name" maxlength="255" placeholder="e.g. Rahul Sharma, Mango Tree #4, Tesla Model 3, Max (Dog)" required autofocus aria-describedby="nameHint">
+            <p class="form-hint" id="nameHint">The main identifier displayed at the top of the identity profile.</p>
         </div>
 
         <div class="form-group">
@@ -35,32 +35,32 @@
 
         <div class="form-group">
             <label for="description">Profile Description</label>
-            <textarea id="description" name="description" rows="3" placeholder="Provide a brief overview, emergency contacts, specifications, or details..."></textarea>
+            <textarea id="description" name="description" rows="3" maxlength="2000" placeholder="Provide a brief overview, emergency contacts, specifications, or details..."></textarea>
         </div>
 
         <!-- Photo Selection: Upload File OR Live Camera -->
         <div class="form-group">
-            <label>Profile Photo / Visual Identifier</label>
+            <label id="photoSectionLabel" for="photoInput">Profile Photo / Visual Identifier</label>
             <div class="photo-capture-wrapper">
-                <div class="capture-tabs">
-                    <button type="button" class="capture-tab-btn active" id="tabUploadBtn" onclick="switchPhotoTab('upload')">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                <div class="capture-tabs" role="tablist" aria-labelledby="photoSectionLabel">
+                    <button type="button" role="tab" aria-selected="true" aria-controls="uploadPane" class="capture-tab-btn active" id="tabUploadBtn" onclick="switchPhotoTab('upload')">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                         Upload Image File
                     </button>
-                    <button type="button" class="capture-tab-btn" id="tabCameraBtn" onclick="switchPhotoTab('camera')">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                    <button type="button" role="tab" aria-selected="false" aria-controls="cameraPane" class="capture-tab-btn" id="tabCameraBtn" onclick="switchPhotoTab('camera')">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
                         Capture from Camera
                     </button>
                 </div>
 
-                <div id="uploadPane">
-                    <input type="file" id="photoInput" name="photo" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
-                    <p class="form-hint">Accepted formats: PNG, JPG, JPEG, WEBP (Max 16 MB).</p>
+                <div id="uploadPane" role="tabpanel" aria-labelledby="tabUploadBtn">
+                    <input type="file" id="photoInput" name="photo" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" aria-describedby="photoUploadHint">
+                    <p class="form-hint" id="photoUploadHint">Accepted formats: PNG, JPG, JPEG, WEBP (Max 16 MB).</p>
                 </div>
 
-                <div id="cameraPane" class="camera-preview-box">
-                    <video id="cameraStream" autoplay playsinline></video>
-                    <canvas id="cameraCanvas"></canvas>
+                <div id="cameraPane" class="camera-preview-box" role="tabpanel" aria-labelledby="tabCameraBtn" hidden>
+                    <video id="cameraStream" autoplay playsinline aria-label="Live camera preview"></video>
+                    <canvas id="cameraCanvas" aria-hidden="true"></canvas>
                     <div style="display:flex; gap:10px; align-items:center;">
                         <button type="button" class="btn btn-secondary btn-sm" id="snapPhotoBtn" onclick="snapCameraPhoto()">
                             Take Snapshot
@@ -70,7 +70,7 @@
                         </button>
                     </div>
                     <img id="capturedPreview" class="captured-thumbnail-preview" alt="Captured snapshot preview">
-                    <p class="form-hint" id="cameraStatusText">Camera is ready. Click "Take Snapshot" to capture.</p>
+                    <p class="form-hint" id="cameraStatusText" aria-live="polite">Camera is ready. Click "Take Snapshot" to capture.</p>
                 </div>
             </div>
         </div>
@@ -79,7 +79,7 @@
         <div class="custom-fields-editor">
             <div class="custom-fields-header">
                 <div>
-                    <h3 style="font-size:16px; font-weight:700; color:var(--slate-900);">Custom Information Fields</h3>
+                    <h2 style="font-size:16px; font-weight:700; color:var(--slate-900);">Custom Information Fields</h2>
                     <p class="form-hint" style="margin:0;">Add key-value attributes specific to this entity (e.g. Blood Group, Breed, Registration, Model, Serial No).</p>
                 </div>
                 <button type="button" class="btn btn-light btn-sm" onclick="addCustomField()">
@@ -102,130 +102,10 @@
 
 {% block extra_scripts %}
 <script>
-    // Custom Fields Dynamic Addition
-    const fieldsContainer = document.getElementById("customFieldsContainer");
-
-    function addCustomField(name = '', value = '') {
-        const row = document.createElement("div");
-        row.className = "custom-field-row";
-
-        const nameInput = document.createElement("input");
-        nameInput.type = "text";
-        nameInput.name = "field_name[]";
-        nameInput.placeholder = "Field Label (e.g. Emergency Contact)";
-        nameInput.maxLength = 100;
-        nameInput.value = name;
-        nameInput.required = true;
-
-        const valueInput = document.createElement("input");
-        valueInput.type = "text";
-        valueInput.name = "field_value[]";
-        valueInput.placeholder = "Value (e.g. +91 9876543210)";
-        valueInput.maxLength = 1000;
-        valueInput.value = value;
-        valueInput.required = true;
-
-        const removeBtn = document.createElement("button");
-        removeBtn.type = "button";
-        removeBtn.className = "btn-remove-row";
-        removeBtn.innerHTML = "&times;";
-        removeBtn.setAttribute("aria-label", "Remove field");
-        removeBtn.onclick = () => row.remove();
-
-        row.appendChild(nameInput);
-        row.appendChild(valueInput);
-        row.appendChild(removeBtn);
-        fieldsContainer.appendChild(row);
-    }
-
-    // Add default initial field
-    addCustomField("Primary Contact / Owner", "");
-
-    // Camera and Upload Switching
-    let videoStream = null;
-
-    function switchPhotoTab(tab) {
-        const tabUpload = document.getElementById("tabUploadBtn");
-        const tabCamera = document.getElementById("tabCameraBtn");
-        const uploadPane = document.getElementById("uploadPane");
-        const cameraPane = document.getElementById("cameraPane");
-
-        if (tab === 'camera') {
-            tabUpload.classList.remove('active');
-            tabCamera.classList.add('active');
-            uploadPane.style.display = 'none';
-            cameraPane.classList.add('active');
-            startCamera();
-        } else {
-            tabCamera.classList.remove('active');
-            tabUpload.classList.add('active');
-            cameraPane.classList.remove('active');
-            uploadPane.style.display = 'block';
-            stopCamera();
+    window.addEventListener("DOMContentLoaded", function () {
+        if (window.addCustomField) {
+            window.addCustomField("Primary Contact / Owner", "");
         }
-    }
-
-    async function startCamera() {
-        const video = document.getElementById("cameraStream");
-        const statusText = document.getElementById("cameraStatusText");
-        try {
-            videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-            video.srcObject = videoStream;
-            statusText.textContent = 'Camera is active. Position entity and click "Take Snapshot".';
-        } catch (err) {
-            statusText.textContent = 'Camera access error: ' + err.message + '. Please use File Upload instead.';
-        }
-    }
-
-    function stopCamera() {
-        if (videoStream) {
-            videoStream.getTracks().forEach(track => track.stop());
-            videoStream = null;
-        }
-    }
-
-    function snapCameraPhoto() {
-        const video = document.getElementById("cameraStream");
-        const canvas = document.getElementById("cameraCanvas");
-        const preview = document.getElementById("capturedPreview");
-        const hiddenData = document.getElementById("cameraPhotoData");
-        const retakeBtn = document.getElementById("retakePhotoBtn");
-        const snapBtn = document.getElementById("snapPhotoBtn");
-        const statusText = document.getElementById("cameraStatusText");
-
-        if (!video.videoWidth) return;
-
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-        const dataUrl = canvas.toDataURL("image/png");
-        hiddenData.value = dataUrl;
-        preview.src = dataUrl;
-        preview.style.display = 'block';
-        video.style.display = 'none';
-        snapBtn.style.display = 'none';
-        retakeBtn.style.display = 'inline-block';
-        statusText.textContent = 'Snapshot captured successfully!';
-        stopCamera();
-    }
-
-    function retakeCameraPhoto() {
-        const video = document.getElementById("cameraStream");
-        const preview = document.getElementById("capturedPreview");
-        const hiddenData = document.getElementById("cameraPhotoData");
-        const retakeBtn = document.getElementById("retakePhotoBtn");
-        const snapBtn = document.getElementById("snapPhotoBtn");
-
-        hiddenData.value = '';
-        preview.style.display = 'none';
-        video.style.display = 'block';
-        snapBtn.style.display = 'inline-block';
-        retakeBtn.style.display = 'none';
-        startCamera();
-    }
-
-    window.addEventListener('beforeunload', stopCamera);
+    });
 </script>
 {% endblock %}

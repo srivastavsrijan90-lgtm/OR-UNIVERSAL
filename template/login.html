@@ -5,18 +5,18 @@
 {% block content %}
 <div class="auth-wrapper">
     <div class="auth-card">
-        <div class="auth-brand-seal">
+        <div class="auth-brand-seal" aria-hidden="true">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
         </div>
-        <h2>Welcome Back</h2>
+        <h1>Welcome Back</h1>
         <p class="auth-subtitle">Sign in to access your UniversalQR identity dashboard</p>
 
-        <form method="POST" action="{{ url_for('login') }}" class="auth-form">
+        <form method="POST" action="{{ url_for('login', next=request.args.get('next', '')) }}" class="auth-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
             <div class="form-group">
                 <label for="email">Email Address</label>
-                <input type="email" id="email" name="email" placeholder="name@example.com" required autofocus value="{{ request.form.get('email', '') }}">
+                <input type="email" id="email" name="email" autocomplete="email" placeholder="name@example.com" required autofocus value="{{ request.form.get('email', '') }}">
             </div>
 
             <div class="form-group">
@@ -24,8 +24,8 @@
                     <label for="password" style="margin-bottom:0;">Password</label>
                 </div>
                 <div class="password-input-wrap">
-                    <input type="password" id="password" name="password" placeholder="Enter your password" required>
-                    <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('password', this)">Show</button>
+                    <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Enter your password" required>
+                    <button type="button" class="toggle-password-btn" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility('password', this)">Show</button>
                 </div>
             </div>
 
@@ -35,24 +35,9 @@
         </form>
 
         <p class="auth-footer-link">
-            Don't have an account yet? 
+            Don't have an account yet?
             <a href="{{ url_for('signup') }}" style="font-weight:700;">Create free account</a>
         </p>
     </div>
 </div>
-{% endblock %}
-
-{% block extra_scripts %}
-<script>
-    function togglePasswordVisibility(inputId, btn) {
-        const input = document.getElementById(inputId);
-        if (input.type === 'password') {
-            input.type = 'text';
-            btn.textContent = 'Hide';
-        } else {
-            input.type = 'password';
-            btn.textContent = 'Show';
-        }
-    }
-</script>
 {% endblock %}
