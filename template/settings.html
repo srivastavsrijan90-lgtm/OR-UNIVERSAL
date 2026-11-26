@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}Account Settings & Profile Identity | UniversalQR{% endblock %}
+{% block title %}Account Settings &amp; Security | UniversalQR{% endblock %}
 
 {% block content %}
 <div class="form-page-container">
     <div class="form-header-intro">
-        <span class="eyebrow">USER PROFILE & IDENTITY</span>
+        <span class="eyebrow">USER PROFILE &amp; SECURITY CENTER</span>
         <h1>Account <span>Settings</span></h1>
-        <p>Manage your UniversalQR digital identity, update your details, or customize your avatar.</p>
+        <p>Manage your UniversalQR digital identity, configure two-factor authentication, and review security activity.</p>
     </div>
 
     <!-- User Identity Showcase Card -->
@@ -21,9 +21,12 @@
             </div>
 
             <div style="flex:1;">
-                <div style="display:flex; align-items:center; gap:10px;">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                     <h2 style="font-size:22px; font-weight:800; color:var(--slate-900);">{{ user.name }}</h2>
                     <span class="system-badge" style="background:var(--success-light); color:var(--success-dark); border-color:var(--success);">ACTIVE</span>
+                    {% if user.totp_enabled %}
+                        <span class="system-badge" style="background:var(--primary-light); color:var(--primary-dark); border-color:var(--primary-border);">2FA ENABLED</span>
+                    {% endif %}
                 </div>
                 <p style="color:var(--slate-600); font-size:13.5px; margin-top:2px;">{{ user.email }}</p>
                 <div style="display:flex; gap:12px; margin-top:8px; align-items:center; flex-wrap:wrap;">
@@ -46,6 +49,18 @@
         </div>
     </section>
 
+    {% if one_time_backup_codes %}
+    <section class="form-card" style="margin-bottom: 24px; border-color: var(--warning); background: var(--warning-light);" aria-label="One-time backup recovery codes">
+        <h2 style="font-size:17px; font-weight:800; color:var(--warning-dark); margin-bottom:8px;">Save Your Single-Use Backup Codes</h2>
+        <p style="font-size:13px; color:var(--slate-800); margin-bottom:12px;">Store these codes in a secure password manager. Each code works once and will not be shown again.</p>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:8px; font-family:var(--font-mono); font-size:13px; font-weight:700;">
+            {% for bcode in one_time_backup_codes %}
+                <div style="padding:8px; background:var(--white); border:1px solid var(--slate-300); border-radius:var(--radius-sm); text-align:center;">{{ bcode }}</div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
     <!-- Profile Details Update Form -->
     <section class="form-card" style="margin-bottom: 24px;" aria-labelledby="updateProfileHeading">
         <h2 id="updateProfileHeading" style="font-size:18px; font-weight:800; color:var(--slate-900); margin-bottom:16px;">
@@ -62,8 +77,8 @@
             </div>
 
             <div class="form-group">
-                <label for="phone">Phone Number</label>
-                <input type="tel" id="phone" name="phone" maxlength="50" value="{{ user.phone or '' }}" placeholder="+91 9876543210">
+                <label for="phone">Phone Number (encrypted at rest)</label>
+                <input type="tel" id="phone" name="phone" maxlength="30" value="{{ user.phone or '' }}" placeholder="+91 9876543210">
             </div>
 
             <div class="form-group">
@@ -83,10 +98,59 @@
         </form>
     </section>
 
-    <!-- Security: Change Password Form -->
-    <section class="form-card" aria-labelledby="changePasswordHeading">
+    <!-- Two-Factor Authentication (TOTP) -->
+    <section class="form-card" style="margin-bottom: 24px;" aria-labelledby="twoFactorHeading">
+        <h2 id="twoFactorHeading" style="font-size:18px; font-weight:800; color:var(--slate-900); margin-bottom:8px;">
+            Two-Factor Authentication (TOTP)
+        </h2>
+        <p class="form-hint" style="margin-bottom:16px;">Protect your account with a 6-digit authenticator app code (Google Authenticator, Authy, 1Password).</p>
+
+        {% if user.totp_enabled %}
+            <p style="font-size:13.5px; font-weight:600; color:var(--success-dark); margin-bottom:12px;">Two-factor authentication is currently active on your account.</p>
+            <form method="POST" action="{{ url_for('disable_2fa') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="form-group">
+                    <label for="disable_2fa_pw">Current Password *</label>
+                    <input type="password" id="disable_2fa_pw" name="current_password" autocomplete="current-password" required>
+                </div>
+                <div class="form-group">
+                    <label for="disable_2fa_code">Current 2FA or Backup Code *</label>
+                    <input type="text" id="disable_2fa_code" name="totp_code" maxlength="16" placeholder="123456 or XXXX-XXXX" required>
+                </div>
+                <button type="submit" class="btn btn-secondary">Disable 2FA</button>
+            </form>
+        {% elif pending_totp_secret %}
+            <div style="display:flex; gap:20px; align-items:center; flex-wrap:wrap; margin-bottom:16px;">
+                <img src="{{ pending_totp_qr }}" alt="TOTP 2FA QR code" width="160" height="160" style="border:1px solid var(--slate-200); border-radius:var(--radius-md); padding:6px; background:#fff;">
+                <div style="flex:1; min-width:220px;">
+                    <p style="font-size:13px; color:var(--slate-700); margin-bottom:8px;">Scan this QR code in your authenticator app or enter the manual secret key:</p>
+                    <code style="display:block; padding:8px 10px; background:var(--slate-100); border-radius:var(--radius-sm); font-family:var(--font-mono); font-size:12px; word-break:break-all;">{{ pending_totp_secret }}</code>
+                </div>
+            </div>
+            <form method="POST" action="{{ url_for('verify_enable_2fa') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="form-group">
+                    <label for="totp_code">Enter 6-Digit Verification Code *</label>
+                    <input type="text" id="totp_code" name="totp_code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Verify &amp; Activate 2FA</button>
+            </form>
+        {% else %}
+            <form method="POST" action="{{ url_for('setup_2fa') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="form-group">
+                    <label for="setup_2fa_pw">Confirm Current Password to Begin Setup *</label>
+                    <input type="password" id="setup_2fa_pw" name="current_password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Enable Two-Factor Authentication</button>
+            </form>
+        {% endif %}
+    </section>
+
+    <!-- Security: Change Password & Global Session Revocation -->
+    <section class="form-card" style="margin-bottom: 24px;" aria-labelledby="changePasswordHeading">
         <h2 id="changePasswordHeading" style="font-size:18px; font-weight:800; color:var(--slate-900); margin-bottom:16px;">
-            Change Password
+            Change Password &amp; Active Sessions
         </h2>
 
         <form method="POST" action="{{ url_for('settings') }}">
@@ -99,19 +163,61 @@
             </div>
 
             <div class="form-group">
-                <label for="new_password">New Password (min 8 characters) *</label>
-                <input type="password" id="new_password" name="new_password" autocomplete="new-password" placeholder="Enter new password" minlength="8" required>
+                <label for="new_password">New Password (min 8 chars: upper, lower, number, symbol) *</label>
+                <input type="password" id="new_password" name="new_password" autocomplete="new-password" placeholder="Enter new strong password" minlength="8" maxlength="128" required>
             </div>
 
             <div class="form-group">
                 <label for="confirm_new_password">Confirm New Password *</label>
-                <input type="password" id="confirm_new_password" name="confirm_new_password" autocomplete="new-password" placeholder="Re-enter new password" minlength="8" required>
+                <input type="password" id="confirm_new_password" name="confirm_new_password" autocomplete="new-password" placeholder="Re-enter new password" minlength="8" maxlength="128" required>
             </div>
 
             <button type="submit" class="btn btn-secondary">
                 Update Password
             </button>
         </form>
+
+        <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--slate-200);">
+            <form method="POST" action="{{ url_for('logout_all_sessions') }}" data-confirm-message="This will immediately invalidate every active session across all browsers and devices. Continue?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn btn-light btn-sm" style="color:var(--danger-dark);">
+                    Sign Out All Devices &amp; Sessions
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Recent Security Audit Log -->
+    <section class="form-card" aria-labelledby="auditHeading">
+        <h2 id="auditHeading" style="font-size:18px; font-weight:800; color:var(--slate-900); margin-bottom:12px;">
+            Recent Security Activity
+        </h2>
+        {% if audit_events %}
+            <div style="overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse; font-size:13px;">
+                    <thead>
+                        <tr style="text-align:left; border-bottom:1px solid var(--slate-200); color:var(--slate-600);">
+                            <th style="padding:8px;">Event</th>
+                            <th style="padding:8px;">IP Address</th>
+                            <th style="padding:8px;">Target</th>
+                            <th style="padding:8px;">Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ev in audit_events %}
+                        <tr style="border-bottom:1px solid var(--slate-100);">
+                            <td style="padding:8px; font-weight:600;">{{ ev.event_type }}</td>
+                            <td style="padding:8px; font-family:var(--font-mono); font-size:12px;">{{ ev.ip_address or '-' }}</td>
+                            <td style="padding:8px; font-family:var(--font-mono); font-size:12px;">{{ (ev.target_id or '-')[:12] }}</td>
+                            <td style="padding:8px; color:var(--slate-600);">{{ ev.created_at|format_datetime }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="form-hint">No recent security events recorded yet.</p>
+        {% endif %}
     </section>
 </div>
 {% endblock %}

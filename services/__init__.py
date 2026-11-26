@@ -1,0 +1,1 @@
+"""UniversalQR domain service modules."""

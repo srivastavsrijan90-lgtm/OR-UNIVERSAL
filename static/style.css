@@ -641,6 +641,31 @@ a:hover {
     background: #f1f5f9;
 }
 
+.hero-btn-glass {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.3);
+}
+.hero-btn-glass:hover {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+}
+
+.pagination-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+}
+
+.pagination-summary {
+    font-size: 13px;
+    color: var(--slate-600);
+    font-weight: 600;
+}
+
 /* Dashboard Stats Cards */
 .stats-grid {
     display: grid;
@@ -777,6 +802,8 @@ a:hover {
     display: flex;
     flex-direction: column;
     transition: var(--transition);
+    content-visibility: auto;
+    contain-intrinsic-size: 360px;
 }
 
 .profile-card:hover {
@@ -833,6 +860,7 @@ a:hover {
     flex-direction: column;
 }
 
+.card-body h2,
 .card-body h3 {
     font-size: 18px;
     font-weight: 700;
@@ -892,6 +920,8 @@ a:hover {
     margin: 0 auto 18px;
 }
 
+.empty-state h1,
+.empty-state h2,
 .empty-state h3 {
     font-size: 20px;
     color: var(--slate-900);
@@ -1021,6 +1051,7 @@ a:hover {
 }
 
 /* Custom Information Fields Table */
+.custom-data-section h2,
 .custom-data-section h3 {
     font-size: 16px;
     font-weight: 700;
@@ -1071,6 +1102,7 @@ a:hover {
     align-items: center;
 }
 
+.identity-qr-pane h2,
 .identity-qr-pane h3 {
     font-size: 16px;
     color: var(--slate-900);
@@ -1359,6 +1391,7 @@ a:hover {
     box-shadow: 0 8px 18px rgba(79, 70, 229, 0.3);
 }
 
+.auth-card h1,
 .auth-card h2 {
     font-size: 26px;
     font-weight: 800;

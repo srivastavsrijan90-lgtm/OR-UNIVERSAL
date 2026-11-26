@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}QR Code Revoked | UniversalQR{% endblock %}
+
+{% block content %}
+<div class="empty-state" style="max-width: 580px; margin: 40px auto; padding: 50px 30px;">
+    <div class="empty-state-icon" style="background: var(--danger-light); color: var(--danger-dark);" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+    </div>
+    <h1>QR Identity Revoked</h1>
+    <p>This QR code has been deactivated or revoked by its owner and is no longer valid.</p>
+    <div style="display:flex; justify-content:center; gap:12px;">
+        <a href="{{ url_for('scan_qr') }}" class="btn btn-primary">Scan Another QR</a>
+        <a href="{{ url_for('login') }}" class="btn btn-secondary">Owner Sign In</a>
+    </div>
+</div>
+{% endblock %}

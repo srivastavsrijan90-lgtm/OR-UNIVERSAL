@@ -1,6 +1,12 @@
 {% extends "base.html" %}
 
 {% block title %}{{ profile.name }} | UniversalQR Digital Identity{% endblock %}
+{% block meta_description %}{{ (profile.description or 'Verified UniversalQR Digital Identity Profile for ' ~ profile.name)|truncate(155) }}{% endblock %}
+{% block meta_tags %}
+<meta property="og:title" content="{{ profile.name }} | UniversalQR Digital Identity">
+<meta property="og:description" content="{{ (profile.description or 'Verified UniversalQR Digital Identity Profile')|truncate(155) }}">
+<meta property="og:type" content="profile">
+{% endblock %}
 
 {% block content %}
 <div class="profile-view-layout">
@@ -15,7 +21,13 @@
             </div>
             <div class="identity-status-pill">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                OFFICIAL VERIFIED IDENTITY
+                {% if profile.qr_revoked %}
+                    QR REVOKED (OWNER PREVIEW)
+                {% elif qr_verified %}
+                    CRYPTOGRAPHICALLY VERIFIED QR
+                {% else %}
+                    OFFICIAL VERIFIED IDENTITY
+                {% endif %}
             </div>
         </div>
 
@@ -25,7 +37,7 @@
                 <div class="identity-entity-summary">
                     <div class="entity-avatar-box">
                         {% if profile.photo %}
-                            <img class="entity-photo" src="{{ url_for('static', filename=profile.photo) }}" alt="{{ profile.name }} photo">
+                            <img class="entity-photo" src="{{ media_url(profile.photo) }}" alt="{{ profile.name }} photo">
                         {% else %}
                             <div class="entity-photo-placeholder" aria-hidden="true">
                                 <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
@@ -34,7 +46,10 @@
                     </div>
 
                     <div class="entity-titles">
-                        <span class="entity-category-badge">{{ profile.category }}</span>
+                        <span class="entity-category-badge">
+                            {{ profile.category }}
+                            {% if profile.visibility == 'private' %} · PRIVATE{% endif %}
+                        </span>
                         <h1>{{ profile.name }}</h1>
                         <p class="entity-description">{{ profile.description or 'Official UniversalQR Digital Identity Profile.' }}</p>
                     </div>
@@ -51,6 +66,10 @@
                         <div class="data-table-row">
                             <span class="data-key">Classification</span>
                             <span class="data-val">{{ profile.category }}</span>
+                        </div>
+                        <div class="data-table-row">
+                            <span class="data-key">Visibility &amp; Key Version</span>
+                            <span class="data-val">{{ (profile.visibility or 'public')|upper }} · QR v{{ profile.qr_version or 1 }}</span>
                         </div>
 
                         {% for field in profile.custom_fields %}
@@ -74,26 +93,51 @@
                 <p>Scan with any mobile camera or Google Lens to view this digital profile.</p>
 
                 <div class="qr-image-frame">
-                    <img src="{{ url_for('static', filename=profile.qr_code) }}" alt="QR Code for {{ profile.name }}" width="190" height="190">
+                    <img src="{{ media_url(profile.qr_code) }}" alt="QR Code for {{ profile.name }}" width="190" height="190" decoding="async">
                 </div>
 
-                <span class="qr-scan-badge">PUBLIC VERIFIED PROFILE</span>
+                <span class="qr-scan-badge">
+                    {% if profile.qr_revoked %}
+                        QR REVOKED
+                    {% elif profile.visibility == 'private' %}
+                        PRIVATE ACCESS PROFILE
+                    {% else %}
+                        PUBLIC VERIFIED PROFILE
+                    {% endif %}
+                </span>
 
                 <div class="qr-actions-flex">
-                    <a href="{{ url_for('static', filename=profile.qr_code) }}" download="{{ profile.name|replace(' ', '_') }}_QR.png" class="btn btn-primary btn-sm">
+                    <a href="{{ media_url(profile.qr_code) }}" download="{{ profile.name|safe_filename }}" class="btn btn-primary btn-sm">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                         Download QR (PNG)
                     </a>
-                    <button type="button" onclick="window.print()" class="btn btn-secondary btn-sm">
+                    <button type="button" id="printProfileBtn" class="btn btn-secondary btn-sm">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
                         Print Digital ID Card
                     </button>
-                    <button type="button" onclick="shareProfile()" class="btn btn-light btn-sm" id="shareProfileBtn">
+                    <button type="button" class="btn btn-light btn-sm" id="shareProfileBtn" data-share-url="{{ signed_qr_url }}" data-share-title="{{ profile.name }} | UniversalQR" data-share-text="View Universal QR Digital Profile for {{ profile.name }}">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
-                        Share Identity Link
+                        Share Signed Identity Link
                     </button>
                     <p id="shareStatus" class="form-hint" aria-live="polite" style="margin-top:4px;"></p>
                 </div>
+
+                {% if is_owner %}
+                <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--slate-200); display:flex; flex-direction:column; gap:8px; width:100%;">
+                    <form method="POST" action="{{ url_for('toggle_revoke_qr', profile_id=profile.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="btn btn-secondary btn-sm" style="width:100%;">
+                            {% if profile.qr_revoked %}Restore QR Access{% else %}Revoke QR Code{% endif %}
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('rotate_qr_token', profile_id=profile.id) }}" data-confirm-message="Rotating the QR signature will invalidate all previously printed or shared QR codes. Continue?">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="btn btn-light btn-sm" style="width:100%;">
+                            Rotate QR Signature (Invalidate Old)
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
             </aside>
         </div>
 
@@ -119,28 +163,4 @@
         </div>
     </article>
 </div>
-{% endblock %}
-
-{% block extra_scripts %}
-<script>
-    function shareProfile() {
-        const url = window.location.href;
-        const status = document.getElementById('shareStatus');
-        if (navigator.share) {
-            navigator.share({
-                title: {{ (profile.name ~ ' | UniversalQR')|tojson }},
-                text: {{ ('View Universal QR Digital Profile for ' ~ profile.name)|tojson }},
-                url: url
-            }).catch(() => {});
-        } else if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(url).then(() => {
-                if (status) status.textContent = 'Profile link copied to clipboard.';
-            }).catch(() => {
-                window.prompt('Copy Profile URL:', url);
-            });
-        } else {
-            window.prompt('Copy Profile URL:', url);
-        }
-    }
-</script>
 {% endblock %}

@@ -9,9 +9,9 @@
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
         </div>
         <h1>Create Account</h1>
-        <p class="auth-subtitle">Join UniversalQR & generate your personalized brand identity</p>
+        <p class="auth-subtitle">Join UniversalQR &amp; generate your personalized brand identity</p>
 
-        <form method="POST" action="{{ url_for('signup') }}" class="auth-form" id="signupForm" onsubmit="return validateSignup()">
+        <form method="POST" action="{{ url_for('signup') }}" class="auth-form" id="signupForm">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
             <div class="form-group">
@@ -25,24 +25,24 @@
             </div>
 
             <div class="form-group">
-                <label for="password">Password (min 8 characters) *</label>
+                <label for="password">Password (min 8 chars: upper, lower, number, symbol) *</label>
                 <div class="password-input-wrap">
-                    <input type="password" id="password" name="password" autocomplete="new-password" placeholder="Create a secure password" minlength="8" required>
-                    <button type="button" class="toggle-password-btn" aria-label="Show password" aria-pressed="false" onclick="togglePasswordVisibility('password', this)">Show</button>
+                    <input type="password" id="password" name="password" autocomplete="new-password" placeholder="Create a strong password" minlength="8" maxlength="128" required>
+                    <button type="button" class="toggle-password-btn" aria-label="Show password" aria-pressed="false" data-toggle-password="password">Show</button>
                 </div>
             </div>
 
             <div class="form-group">
                 <label for="confirm_password">Confirm Password *</label>
                 <div class="password-input-wrap">
-                    <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" placeholder="Re-enter password" minlength="8" required aria-describedby="passwordMatchHint">
-                    <button type="button" class="toggle-password-btn" aria-label="Show confirm password" aria-pressed="false" onclick="togglePasswordVisibility('confirm_password', this)">Show</button>
+                    <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" placeholder="Re-enter password" minlength="8" maxlength="128" required aria-describedby="passwordMatchHint">
+                    <button type="button" class="toggle-password-btn" aria-label="Show confirm password" aria-pressed="false" data-toggle-password="confirm_password">Show</button>
                 </div>
                 <p class="form-hint" id="passwordMatchHint" aria-live="polite" style="color:var(--danger-dark); display:none;">Passwords do not match.</p>
             </div>
 
             <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:10px;">
-                Create Account & Generate Identity →
+                Create Account &amp; Generate Identity →
             </button>
         </form>
 
@@ -52,24 +52,4 @@
         </p>
     </div>
 </div>
-{% endblock %}
-
-{% block extra_scripts %}
-<script>
-    function validateSignup() {
-        const p1 = document.getElementById('password').value;
-        const p2Input = document.getElementById('confirm_password');
-        const hint = document.getElementById('passwordMatchHint');
-
-        if (p1 !== p2Input.value) {
-            hint.style.display = 'block';
-            p2Input.setAttribute('aria-invalid', 'true');
-            p2Input.focus();
-            return false;
-        }
-        hint.style.display = 'none';
-        p2Input.removeAttribute('aria-invalid');
-        return true;
-    }
-</script>
 {% endblock %}

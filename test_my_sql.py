@@ -1,3 +1,8 @@
+"""
+UniversalQR Standalone MySQL Connectivity Diagnostic Tool
+Checks database connectivity using environment configuration without exposing credentials.
+"""
+
 import os
 import mysql.connector
 from mysql.connector import Error
@@ -9,7 +14,9 @@ except ImportError:
     pass
 
 
-def check_mysql_connection():
+def check_mysql_connection() -> bool:
+    """Test MySQL connection and print available tables cleanly."""
+    connection = None
     try:
         connection = mysql.connector.connect(
             host=os.getenv("MYSQL_HOST", "localhost"),
@@ -19,17 +26,21 @@ def check_mysql_connection():
             port=int(os.getenv("MYSQL_PORT", "3306")),
             connection_timeout=5,
         )
-
         if connection.is_connected():
             print("MySQL connected successfully!")
             cursor = connection.cursor()
-            cursor.execute("SHOW TABLES")
-            print("Tables:", cursor.fetchall())
-            cursor.close()
-            connection.close()
-
+            try:
+                cursor.execute("SHOW TABLES")
+                print("Tables:", cursor.fetchall())
+            finally:
+                cursor.close()
+            return True
     except Error as error:
-        print("MySQL connection failed:", error)
+        print(f"MySQL connection failed ({type(error).__name__}): {error.msg}")
+    finally:
+        if connection is not None and connection.is_connected():
+            connection.close()
+    return False
 
 
 if __name__ == "__main__":

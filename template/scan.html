@@ -3,7 +3,8 @@
 {% block title %}Scan QR Code | UniversalQR Scanner{% endblock %}
 
 {% block extra_head %}
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/html5-qrcode.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/scan.js') }}" defer></script>
 {% endblock %}
 
 {% block content %}
@@ -16,11 +17,11 @@
 
     <div class="scanner-viewfinder-card">
         <div class="capture-tabs" role="tablist" aria-label="QR scanning method" style="justify-content: center; margin-bottom: 20px;">
-            <button type="button" role="tab" aria-selected="true" aria-controls="cameraScanSection" class="capture-tab-btn active" id="scanCameraTab" onclick="setScanMode('camera')">
+            <button type="button" role="tab" aria-selected="true" aria-controls="cameraScanSection" class="capture-tab-btn active" id="scanCameraTab">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
                 Use Live Camera
             </button>
-            <button type="button" role="tab" aria-selected="false" aria-controls="fileScanSection" class="capture-tab-btn" id="scanFileTab" onclick="setScanMode('file')">
+            <button type="button" role="tab" aria-selected="false" aria-controls="fileScanSection" class="capture-tab-btn" id="scanFileTab">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                 Upload QR Image
             </button>
@@ -48,168 +49,21 @@
 
         <!-- External/Decoded Safe Link Box -->
         <div id="decodedExternalBox" hidden style="margin-top: 18px; padding: 14px; border-radius: var(--radius-md); background: var(--slate-50); border: 1px solid var(--slate-200); text-align: left;">
-            <p style="font-size: 13px; font-weight: 700; color: var(--slate-800); margin-bottom: 6px;">Decoded External Link</p>
-            <p id="decodedExternalUrl" style="font-size: 12px; font-family: var(--font-mono); word-break: break-all; color: var(--slate-600); margin-bottom: 10px;"></p>
-            <a id="decodedExternalAnchor" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open External Link</a>
+            <p style="font-size: 13px; font-weight: 700; color: var(--slate-800); margin-bottom: 6px;">External QR Link Warning</p>
+            <p style="font-size: 12px; color: var(--slate-600); margin-bottom: 6px;">This QR points outside UniversalQR. Verify the domain before proceeding:</p>
+            <p id="decodedExternalUrl" style="font-size: 12px; font-family: var(--font-mono); word-break: break-all; color: var(--slate-700); margin-bottom: 10px;"></p>
+            <a id="decodedExternalAnchor" href="#" target="_blank" rel="noopener noreferrer nofollow" class="btn btn-primary btn-sm">Open External Link</a>
         </div>
 
         <!-- Manual Lookup Fallback -->
         <div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--slate-200);">
             <p style="font-size: 13px; color: var(--slate-600); margin-bottom: 8px;">Or enter Profile UUID directly:</p>
-            <form onsubmit="return handleManualLookup(event)" style="display: flex; gap: 8px; max-width: 400px; margin: 0 auto;">
+            <form id="manualLookupForm" style="display: flex; gap: 8px; max-width: 400px; margin: 0 auto;">
                 <label for="manualProfileId" class="sr-only">Profile UUID</label>
-                <input type="text" id="manualProfileId" placeholder="e.g. 052c259f-6dd9-43f5..." style="flex:1; padding: 8px 12px; border: 1px solid var(--slate-300); border-radius: var(--radius-md); font-size: 13px;">
+                <input type="text" id="manualProfileId" maxlength="64" placeholder="e.g. 052c259f-6dd9-43f5..." style="flex:1; padding: 8px 12px; border: 1px solid var(--slate-300); border-radius: var(--radius-md); font-size: 13px;">
                 <button type="submit" class="btn btn-primary btn-sm">Open</button>
             </form>
         </div>
     </div>
 </div>
-{% endblock %}
-
-{% block extra_scripts %}
-<script>
-    let html5QrCode = null;
-    let isScanning = false;
-
-    function showStatusMessage(elem, text, colorVar) {
-        if (!elem) return;
-        elem.style.color = colorVar || "var(--slate-600)";
-        elem.textContent = text;
-    }
-
-    function onScanSuccess(decodedText) {
-        const trimmed = String(decodedText || "").trim();
-        const statusElem = document.getElementById("scannerStatusText");
-
-        if (html5QrCode && isScanning) {
-            html5QrCode.stop().then(() => {
-                isScanning = false;
-            }).catch(() => {});
-        }
-
-        if (trimmed.startsWith("/profile/")) {
-            showStatusMessage(statusElem, "QR Code Detected! Redirecting to profile...", "var(--success-dark)");
-            window.location.href = trimmed;
-            return;
-        }
-
-        if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-            try {
-                const parsed = new URL(trimmed);
-                if (parsed.origin === window.location.origin && parsed.pathname.startsWith("/profile/")) {
-                    showStatusMessage(statusElem, "QR Code Detected! Redirecting to profile...", "var(--success-dark)");
-                    window.location.href = parsed.pathname + parsed.search;
-                    return;
-                }
-                // External URL: show safe user-confirmed link rather than auto-redirecting
-                const extBox = document.getElementById("decodedExternalBox");
-                const extUrl = document.getElementById("decodedExternalUrl");
-                const extAnchor = document.getElementById("decodedExternalAnchor");
-                if (extBox && extUrl && extAnchor) {
-                    extUrl.textContent = parsed.href;
-                    extAnchor.href = parsed.href;
-                    extBox.hidden = false;
-                }
-                showStatusMessage(statusElem, "External QR URL detected. Click Open External Link below to visit.", "var(--primary)");
-                return;
-            } catch (e) {
-                // Fall through to profile UUID lookup
-            }
-        }
-
-        showStatusMessage(statusElem, "QR Code Detected! Opening profile...", "var(--success-dark)");
-        window.location.href = "/profile/" + encodeURIComponent(trimmed);
-    }
-
-    function onScanFailure() {
-        // Continuous scan frame misses are expected while aligning QR code
-    }
-
-    function startLiveScanner() {
-        if (!document.getElementById("qrReader") || typeof Html5Qrcode === "undefined") return;
-
-        html5QrCode = new Html5Qrcode("qrReader");
-        const config = { fps: 10, qrbox: { width: 250, height: 250 } };
-
-        html5QrCode.start(
-            { facingMode: "environment" },
-            config,
-            onScanSuccess,
-            onScanFailure
-        ).then(() => {
-            isScanning = true;
-            showStatusMessage(document.getElementById("scannerStatusText"), "Camera active. Align QR code within the frame.", "var(--slate-600)");
-        }).catch(err => {
-            showStatusMessage(
-                document.getElementById("scannerStatusText"),
-                "Camera access error: " + String(err) + ". Try uploading a QR image instead.",
-                "var(--danger-dark)"
-            );
-        });
-    }
-
-    function stopLiveScanner() {
-        if (html5QrCode && isScanning) {
-            html5QrCode.stop().then(() => {
-                isScanning = false;
-            }).catch(() => {});
-        }
-    }
-
-    function setScanMode(mode) {
-        const camTab = document.getElementById("scanCameraTab");
-        const fileTab = document.getElementById("scanFileTab");
-        const camSec = document.getElementById("cameraScanSection");
-        const fileSec = document.getElementById("fileScanSection");
-
-        const isCam = mode === "camera";
-        camTab.classList.toggle("active", isCam);
-        fileTab.classList.toggle("active", !isCam);
-        camTab.setAttribute("aria-selected", String(isCam));
-        fileTab.setAttribute("aria-selected", String(!isCam));
-
-        camSec.hidden = !isCam;
-        camSec.style.display = isCam ? "block" : "none";
-        fileSec.hidden = isCam;
-        fileSec.style.display = isCam ? "none" : "block";
-
-        if (isCam) {
-            startLiveScanner();
-        } else {
-            stopLiveScanner();
-        }
-    }
-
-    document.getElementById("qrFileInput").addEventListener("change", function (e) {
-        const file = e.target.files[0];
-        if (!file || typeof Html5Qrcode === "undefined") return;
-
-        const resultElem = document.getElementById("fileScanResult");
-        showStatusMessage(resultElem, "Analyzing QR image...", "var(--slate-600)");
-
-        const fileQrScanner = new Html5Qrcode("qrReader");
-        fileQrScanner.scanFile(file, true)
-            .then(decodedText => {
-                showStatusMessage(resultElem, "QR Code found: " + decodedText, "var(--success-dark)");
-                window.setTimeout(() => {
-                    onScanSuccess(decodedText);
-                }, 400);
-            })
-            .catch(err => {
-                showStatusMessage(resultElem, "Could not find a valid QR code in this image: " + String(err), "var(--danger-dark)");
-            });
-    });
-
-    function handleManualLookup(e) {
-        e.preventDefault();
-        const id = document.getElementById("manualProfileId").value.trim();
-        if (id) {
-            window.location.href = "/profile/" + encodeURIComponent(id);
-        }
-        return false;
-    }
-
-    window.addEventListener("DOMContentLoaded", startLiveScanner);
-    window.addEventListener("beforeunload", stopLiveScanner);
-</script>
 {% endblock %}

@@ -7,7 +7,7 @@
     <div class="form-header-intro">
         <span class="eyebrow">DIGITAL IDENTITY CREATION</span>
         <h1>Create a New <span>QR Identity</span></h1>
-        <p>Enter the details below. A unique, high-resolution QR code linking to this profile will be generated automatically.</p>
+        <p>Enter the details below. A cryptographically signed QR code linking to this profile will be generated automatically.</p>
     </div>
 
     <form method="POST" enctype="multipart/form-data" class="form-card" id="profileForm">
@@ -38,16 +38,40 @@
             <textarea id="description" name="description" rows="3" maxlength="2000" placeholder="Provide a brief overview, emergency contacts, specifications, or details..."></textarea>
         </div>
 
+        <!-- Privacy & QR Security Controls -->
+        <div class="form-group" style="padding:14px; background:var(--slate-50); border:1px solid var(--slate-200); border-radius:var(--radius-md);">
+            <h2 style="font-size:15px; font-weight:700; color:var(--slate-900); margin-bottom:10px;">Privacy &amp; QR Security Controls</h2>
+
+            <div class="form-group" style="margin-bottom:12px;">
+                <label for="visibility">Profile Visibility</label>
+                <select id="visibility" name="visibility">
+                    <option value="public" selected>Public (Anyone with QR/link can view)</option>
+                    <option value="private">Private (Owner-only or Access PIN required)</option>
+                </select>
+            </div>
+
+            <div class="form-group" style="margin-bottom:12px;">
+                <label for="access_pin">Optional Access PIN (for Private profiles)</label>
+                <input type="password" id="access_pin" name="access_pin" minlength="4" maxlength="32" autocomplete="new-password" placeholder="Optional 4-32 char PIN to share private access">
+                <p class="form-hint">If set on a Private profile, visitors must enter this PIN to unlock the profile.</p>
+            </div>
+
+            <label class="photo-remove-option" style="margin-top:4px;">
+                <input type="checkbox" name="require_qr_sig" value="1">
+                Require cryptographically signed QR scan (blocks direct unverified UUID lookups)
+            </label>
+        </div>
+
         <!-- Photo Selection: Upload File OR Live Camera -->
         <div class="form-group">
             <label id="photoSectionLabel" for="photoInput">Profile Photo / Visual Identifier</label>
             <div class="photo-capture-wrapper">
                 <div class="capture-tabs" role="tablist" aria-labelledby="photoSectionLabel">
-                    <button type="button" role="tab" aria-selected="true" aria-controls="uploadPane" class="capture-tab-btn active" id="tabUploadBtn" onclick="switchPhotoTab('upload')">
+                    <button type="button" role="tab" aria-selected="true" aria-controls="uploadPane" class="capture-tab-btn active" id="tabUploadBtn">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                         Upload Image File
                     </button>
-                    <button type="button" role="tab" aria-selected="false" aria-controls="cameraPane" class="capture-tab-btn" id="tabCameraBtn" onclick="switchPhotoTab('camera')">
+                    <button type="button" role="tab" aria-selected="false" aria-controls="cameraPane" class="capture-tab-btn" id="tabCameraBtn">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
                         Capture from Camera
                     </button>
@@ -55,17 +79,17 @@
 
                 <div id="uploadPane" role="tabpanel" aria-labelledby="tabUploadBtn">
                     <input type="file" id="photoInput" name="photo" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" aria-describedby="photoUploadHint">
-                    <p class="form-hint" id="photoUploadHint">Accepted formats: PNG, JPG, JPEG, WEBP (Max 16 MB).</p>
+                    <p class="form-hint" id="photoUploadHint">Accepted formats: PNG, JPG, JPEG, WEBP (Max 10 MB). Metadata/EXIF is stripped automatically.</p>
                 </div>
 
                 <div id="cameraPane" class="camera-preview-box" role="tabpanel" aria-labelledby="tabCameraBtn" hidden>
                     <video id="cameraStream" autoplay playsinline aria-label="Live camera preview"></video>
                     <canvas id="cameraCanvas" aria-hidden="true"></canvas>
                     <div style="display:flex; gap:10px; align-items:center;">
-                        <button type="button" class="btn btn-secondary btn-sm" id="snapPhotoBtn" onclick="snapCameraPhoto()">
+                        <button type="button" class="btn btn-secondary btn-sm" id="snapPhotoBtn">
                             Take Snapshot
                         </button>
-                        <button type="button" class="btn btn-light btn-sm" id="retakePhotoBtn" style="display:none;" onclick="retakeCameraPhoto()">
+                        <button type="button" class="btn btn-light btn-sm" id="retakePhotoBtn" style="display:none;">
                             Retake
                         </button>
                     </div>
@@ -82,30 +106,20 @@
                     <h2 style="font-size:16px; font-weight:700; color:var(--slate-900);">Custom Information Fields</h2>
                     <p class="form-hint" style="margin:0;">Add key-value attributes specific to this entity (e.g. Blood Group, Breed, Registration, Model, Serial No).</p>
                 </div>
-                <button type="button" class="btn btn-light btn-sm" onclick="addCustomField()">
+                <button type="button" class="btn btn-light btn-sm" id="addCustomFieldBtn">
                     + Add Field
                 </button>
             </div>
 
-            <div id="customFieldsContainer"></div>
+            <div id="customFieldsContainer" data-default-field="1"></div>
         </div>
 
         <div style="margin-top: 32px; display:flex; gap:12px;">
             <button type="submit" class="btn btn-primary btn-lg" style="flex:1;">
-                Generate QR & Create Digital Profile →
+                Generate QR &amp; Create Digital Profile →
             </button>
             <a href="{{ url_for('index') }}" class="btn btn-secondary btn-lg">Cancel</a>
         </div>
     </form>
 </div>
-{% endblock %}
-
-{% block extra_scripts %}
-<script>
-    window.addEventListener("DOMContentLoaded", function () {
-        if (window.addCustomField) {
-            window.addCustomField("Primary Contact / Owner", "");
-        }
-    });
-</script>
 {% endblock %}

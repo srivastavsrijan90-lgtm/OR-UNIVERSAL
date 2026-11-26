@@ -19,7 +19,7 @@
             <div class="hero-text">
                 <h1>Welcome back, {{ current_user.name }}!</h1>
                 <div class="user-meta-row">
-                    <button type="button" class="id-pill" id="copyUserIdBtn" onclick="copyUserId('{{ current_user.code }}')" aria-label="Copy User ID {{ current_user.code }}">
+                    <button type="button" class="id-pill" id="copyUserIdBtn" data-user-code="{{ current_user.code }}" aria-label="Copy User ID {{ current_user.code }}">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
                         <span id="copyUserIdLabel">ID: {{ current_user.code }}</span>
                     </button>
@@ -34,11 +34,11 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 Create New QR
             </a>
-            <a href="{{ url_for('scan_qr') }}" class="btn btn-secondary" style="background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.3);">
+            <a href="{{ url_for('scan_qr') }}" class="btn btn-secondary hero-btn-glass">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
                 Scan QR Code
             </a>
-            <a href="{{ url_for('settings') }}" class="btn btn-secondary" style="background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.3);" aria-label="Account Settings" title="Edit Profile & Settings">
+            <a href="{{ url_for('settings') }}" class="btn btn-secondary hero-btn-glass" aria-label="Account Settings" title="Edit Profile & Settings">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
             </a>
         </div>
@@ -52,7 +52,7 @@
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
         </div>
         <div class="stat-info">
-            <div class="stat-number">{{ profiles|length }}</div>
+            <div class="stat-number">{{ total_profiles }}</div>
             <div class="stat-label">Total QR Profiles</div>
         </div>
     </div>
@@ -69,11 +69,11 @@
 
     <div class="stat-card">
         <div class="stat-icon emerald" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
         </div>
         <div class="stat-info">
-            <div class="stat-number">100%</div>
-            <div class="stat-label">System Operational</div>
+            <div class="stat-number">Protected</div>
+            <div class="stat-label">Signed QR &amp; Access Controls</div>
         </div>
     </div>
 </section>
@@ -83,17 +83,17 @@
     <div class="search-box">
         <label for="profileSearchInput" class="sr-only">Search QR profiles</label>
         <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        <input type="search" id="profileSearchInput" placeholder="Search profiles by name or keyword..." oninput="filterProfiles()">
+        <input type="search" id="profileSearchInput" placeholder="Search profiles by name or keyword...">
     </div>
 
     <div class="category-filter-chips" role="group" aria-label="Filter profiles by category">
-        <button type="button" class="filter-chip active" aria-pressed="true" onclick="setCategoryFilter('all', this)">All</button>
-        <button type="button" class="filter-chip" aria-pressed="false" onclick="setCategoryFilter('Human', this)">Human</button>
-        <button type="button" class="filter-chip" aria-pressed="false" onclick="setCategoryFilter('Animal', this)">Animal / Pet</button>
-        <button type="button" class="filter-chip" aria-pressed="false" onclick="setCategoryFilter('Tree / Plant', this)">Tree / Plant</button>
-        <button type="button" class="filter-chip" aria-pressed="false" onclick="setCategoryFilter('Vehicle', this)">Vehicle</button>
-        <button type="button" class="filter-chip" aria-pressed="false" onclick="setCategoryFilter('Object', this)">Object</button>
-        <button type="button" class="filter-chip" aria-pressed="false" onclick="setCategoryFilter('Other', this)">Other</button>
+        <button type="button" class="filter-chip active" aria-pressed="true" data-category-filter="all">All</button>
+        <button type="button" class="filter-chip" aria-pressed="false" data-category-filter="Human">Human</button>
+        <button type="button" class="filter-chip" aria-pressed="false" data-category-filter="Animal">Animal / Pet</button>
+        <button type="button" class="filter-chip" aria-pressed="false" data-category-filter="Tree / Plant">Tree / Plant</button>
+        <button type="button" class="filter-chip" aria-pressed="false" data-category-filter="Vehicle">Vehicle</button>
+        <button type="button" class="filter-chip" aria-pressed="false" data-category-filter="Object">Object</button>
+        <button type="button" class="filter-chip" aria-pressed="false" data-category-filter="Other">Other</button>
     </div>
 </div>
 <p id="filterStatus" class="sr-only" aria-live="polite"></p>
@@ -104,9 +104,13 @@
         {% for profile in profiles %}
             <article class="profile-card" data-name="{{ profile.name|lower }}" data-category="{{ profile.category }}">
                 <div class="card-header-image">
-                    <span class="category-badge-chip">{{ profile.category }}</span>
+                    <span class="category-badge-chip">
+                        {{ profile.category }}
+                        {% if profile.visibility == 'private' %} · Private{% endif %}
+                        {% if profile.qr_revoked %} · Revoked{% endif %}
+                    </span>
                     {% if profile.photo %}
-                        <img class="card-photo" src="{{ url_for('static', filename=profile.photo) }}" alt="{{ profile.name }}" loading="lazy" decoding="async">
+                        <img class="card-photo" src="{{ media_url(profile.photo) }}" alt="{{ profile.name }}" loading="lazy" decoding="async">
                     {% else %}
                         <div class="card-placeholder-photo" aria-hidden="true">
                             <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
@@ -119,7 +123,7 @@
                     <p class="card-description">{{ profile.description or 'Universal QR Digital Identity Profile' }}</p>
                     <div class="card-footer-meta">
                         <span>Created: {{ profile.created_at|format_date }}</span>
-                        <span style="font-family: var(--font-mono); font-size: 11px;">#{{ profile.id[:8] }}</span>
+                        <span style="font-family: var(--font-mono); font-size: 11px;">#{{ profile.id[:8] }} · v{{ profile.qr_version or 1 }}</span>
                     </div>
                 </div>
 
@@ -130,10 +134,10 @@
                     <a href="{{ url_for('edit_profile', profile_id=profile.id) }}" class="btn btn-light btn-sm" aria-label="Edit profile {{ profile.name }}">
                         Edit
                     </a>
-                    <a href="{{ url_for('static', filename=profile.qr_code) }}" download="{{ profile.name|replace(' ', '_') }}_QR.png" class="btn btn-light btn-sm btn-icon" aria-label="Download QR code for {{ profile.name }}" title="Download QR Code">
+                    <a href="{{ media_url(profile.qr_code) }}" download="{{ profile.name|safe_filename }}" class="btn btn-light btn-sm btn-icon" aria-label="Download QR code for {{ profile.name }}" title="Download QR Code">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                     </a>
-                    <form method="POST" action="{{ url_for('delete_profile', profile_id=profile.id) }}" onsubmit="return confirm('Are you sure you want to delete profile {{ profile.name|e }}? This action cannot be undone.');" style="display:inline;">
+                    <form method="POST" action="{{ url_for('delete_profile', profile_id=profile.id) }}" data-confirm-delete="{{ profile.name }}" style="display:inline;">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                         <button type="submit" class="btn btn-light btn-sm btn-icon text-danger" aria-label="Delete profile {{ profile.name }}" title="Delete Profile" style="color: var(--danger);">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
@@ -143,6 +147,18 @@
             </article>
         {% endfor %}
     </div>
+
+    {% if total_pages > 1 %}
+    <nav class="pagination-bar" aria-label="Profile pages">
+        {% if page > 1 %}
+            <a href="{{ url_for('index', page=page-1, q=search_query, category=selected_category) }}" class="btn btn-secondary btn-sm">← Previous</a>
+        {% endif %}
+        <span class="pagination-summary">Page {{ page }} of {{ total_pages }} ({{ filtered_total }} total)</span>
+        {% if page < total_pages %}
+            <a href="{{ url_for('index', page=page+1, q=search_query, category=selected_category) }}" class="btn btn-secondary btn-sm">Next →</a>
+        {% endif %}
+    </nav>
+    {% endif %}
 {% else %}
     <div class="empty-state">
         <div class="empty-state-icon" aria-hidden="true">
@@ -156,67 +172,4 @@
         </a>
     </div>
 {% endif %}
-{% endblock %}
-
-{% block extra_scripts %}
-<script>
-    function copyUserId(code) {
-        const label = document.getElementById('copyUserIdLabel');
-        const status = document.getElementById('copyStatus');
-        const onSuccess = () => {
-            if (label) label.textContent = 'Copied: ' + code;
-            if (status) status.textContent = 'User ID ' + code + ' copied to clipboard.';
-            window.setTimeout(() => {
-                if (label) label.textContent = 'ID: ' + code;
-            }, 2000);
-        };
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(code).then(onSuccess).catch(() => {
-                window.prompt('Copy your User ID:', code);
-            });
-        } else {
-            window.prompt('Copy your User ID:', code);
-        }
-    }
-
-    let activeCategory = 'all';
-
-    function setCategoryFilter(cat, btn) {
-        activeCategory = cat.toLowerCase();
-        document.querySelectorAll('.filter-chip').forEach(c => {
-            c.classList.remove('active');
-            c.setAttribute('aria-pressed', 'false');
-        });
-        btn.classList.add('active');
-        btn.setAttribute('aria-pressed', 'true');
-        filterProfiles();
-    }
-
-    function filterProfiles() {
-        const query = document.getElementById('profileSearchInput').value.toLowerCase().trim();
-        const cards = document.querySelectorAll('.profile-card');
-        let visibleCount = 0;
-
-        cards.forEach(card => {
-            const name = card.getAttribute('data-name') || '';
-            const category = (card.getAttribute('data-category') || '').toLowerCase();
-
-            const matchesQuery = !query || name.includes(query) || category.includes(query);
-            const matchesCat = (activeCategory === 'all') || category.includes(activeCategory);
-
-            if (matchesQuery && matchesCat) {
-                card.style.display = 'flex';
-                visibleCount += 1;
-            } else {
-                card.style.display = 'none';
-            }
-        });
-
-        const status = document.getElementById('filterStatus');
-        if (status) {
-            status.textContent = visibleCount + ' profile' + (visibleCount === 1 ? '' : 's') + ' shown.';
-        }
-    }
-</script>
 {% endblock %}
